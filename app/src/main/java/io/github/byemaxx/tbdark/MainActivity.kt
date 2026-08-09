@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.byemaxx.tbdark.resolver.ResolverCacheProvider
+import io.github.byemaxx.tbdark.resolver.TaobaoCompatibility
 import io.github.byemaxx.tbdark.settings.DarkModeMode
 import io.github.byemaxx.tbdark.settings.ModuleStatus
 import io.github.byemaxx.tbdark.settings.SettingsRepository
@@ -105,6 +107,9 @@ private fun MainScreen(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         ModuleStatusCard(moduleStatus)
+        if (packageInfo != null && !TaobaoCompatibility.isSupported(packageInfo.longVersionCode)) {
+            TaobaoCompatibilityWarning(packageInfo.versionName ?: "—", packageInfo.longVersionCode)
+        }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(stringResource(R.string.taobao_dark_mode), style = MaterialTheme.typography.titleLarge)
@@ -138,6 +143,31 @@ private fun MainScreen(modifier: Modifier = Modifier) {
                     InfoRow(stringResource(R.string.version_code), packageInfo.longVersionCode.toString())
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun TaobaoCompatibilityWarning(versionName: String, versionCode: Long) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer
+        )
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.taobao_version_unsupported), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(
+                    R.string.taobao_version_unsupported_description,
+                    versionName,
+                    versionCode,
+                    TaobaoCompatibility.MIN_SUPPORTED_VERSION_NAME,
+                    TaobaoCompatibility.MIN_SUPPORTED_VERSION_CODE
+                ),
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }

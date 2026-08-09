@@ -20,6 +20,8 @@
     <string name="version">Version</string>
     <string name="version_code">Version code</string>
     <string name="taobao_not_installed">Taobao is not installed</string>
+    <string name="taobao_version_unsupported">Unsupported Taobao version</string>
+    <string name="taobao_version_unsupported_description">Installed: %1$s (%2$d). TBDark requires Taobao %3$s (%4$d) or later.</string>
     <string name="about">About</string>
     <string name="back">Back</string>
     <string name="info">About</string>
