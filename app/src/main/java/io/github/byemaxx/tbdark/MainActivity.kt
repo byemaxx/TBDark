@@ -1,0 +1,171 @@
+package io.github.byemaxx.tbdark
+
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import io.github.byemaxx.tbdark.resolver.ResolverCacheProvider
+import io.github.byemaxx.tbdark.settings.DarkModeMode
+import io.github.byemaxx.tbdark.settings.SettingsRepository
+import io.github.byemaxx.tbdark.ui.theme.TBDarkTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent { TBDarkTheme { TBDarkApp() } }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TBDarkApp() {
+    var showAbout by remember { mutableStateOf(false) }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(if (showAbout) stringResource(R.string.about) else stringResource(R.string.app_name)) },
+                navigationIcon = {
+                    if (showAbout) TextButton(onClick = { showAbout = false }) { Text(stringResource(R.string.back)) }
+                },
+                actions = {
+                    if (!showAbout) TextButton(onClick = { showAbout = true }) { Text(stringResource(R.string.info)) }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
+            )
+        }
+    ) { padding ->
+        if (showAbout) AboutScreen(Modifier.padding(padding)) else MainScreen(Modifier.padding(padding))
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MainScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val repository = remember { SettingsRepository.get(context) }
+    var mode by remember { mutableStateOf(repository.getMode()) }
+    var changed by remember { mutableStateOf(false) }
+    val packageInfo = remember {
+        runCatching { context.packageManager.getPackageInfo(ResolverCacheProvider.TARGET_PACKAGE, 0) }.getOrNull()
+    }
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(stringResource(R.string.taobao_dark_mode), style = MaterialTheme.typography.titleLarge)
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    DarkModeMode.entries.forEachIndexed { index, item ->
+                        SegmentedButton(
+                            selected = mode == item,
+                            onClick = { mode = item; repository.setMode(item); changed = true },
+                            shape = SegmentedButtonDefaults.itemShape(index, DarkModeMode.entries.size),
+                            label = { Text(modeTitle(item)) }
+                        )
+                    }
+                }
+                Text(modeDescription(mode), style = MaterialTheme.typography.bodyMedium)
+                if (changed) Text(
+                    stringResource(R.string.restart_taobao),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.status), style = MaterialTheme.typography.titleLarge)
+                InfoRow(stringResource(R.string.target_app), stringResource(R.string.taobao))
+                InfoRow(stringResource(R.string.package_label), ResolverCacheProvider.TARGET_PACKAGE)
+                if (packageInfo == null) Text(stringResource(R.string.taobao_not_installed), color = MaterialTheme.colorScheme.error)
+                else {
+                    InfoRow(stringResource(R.string.version), packageInfo.versionName ?: "—")
+                    InfoRow(stringResource(R.string.version_code), packageInfo.longVersionCode.toString())
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AboutScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.version_value, BuildConfig.VERSION_NAME))
+                Text(stringResource(R.string.project_description))
+                Button(onClick = {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PROJECT_URL)))
+                }) { Text(stringResource(R.string.project_page_github)) }
+                InfoRow(stringResource(R.string.author), "byemaxx")
+                InfoRow(stringResource(R.string.target), "Taobao (com.taobao.taobao)")
+                InfoRow(stringResource(R.string.hook_engine), "Xposed / libxposed")
+                InfoRow(stringResource(R.string.dex_resolver), "DexKit")
+            }
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.disclaimer), Modifier.padding(20.dp), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable private fun InfoRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth()) {
+        Text(label, Modifier.width(112.dp), style = MaterialTheme.typography.labelLarge)
+        Spacer(Modifier.width(8.dp))
+        Text(value, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable private fun modeTitle(mode: DarkModeMode) = stringResource(when (mode) {
+    DarkModeMode.DEFAULT -> R.string.mode_default
+    DarkModeMode.FOLLOW_SYSTEM -> R.string.mode_follow_system
+    DarkModeMode.ALWAYS_DARK -> R.string.mode_always_dark
+})
+
+@Composable private fun modeDescription(mode: DarkModeMode) = stringResource(when (mode) {
+    DarkModeMode.DEFAULT -> R.string.mode_default_description
+    DarkModeMode.FOLLOW_SYSTEM -> R.string.mode_follow_system_description
+    DarkModeMode.ALWAYS_DARK -> R.string.mode_always_dark_description
+})

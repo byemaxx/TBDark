@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">TBDark</string>
+    <string name="module_description">Unlock Taobao\'s built-in dark mode with Xposed.</string>
+    <string name="taobao_dark_mode">Taobao dark mode</string>
+    <string name="mode_default">Default</string>
+    <string name="mode_follow_system">Follow system</string>
+    <string name="mode_always_dark">Always dark</string>
+    <string name="mode_default_description">Leave Taobao\'s original behavior unchanged.</string>
+    <string name="mode_follow_system_description">Unlock Taobao\'s built-in dark mode and follow the Android system theme.</string>
+    <string name="mode_always_dark_description">Keep Taobao in dark mode regardless of the system theme.</string>
+    <string name="restart_taobao">Restart Taobao to apply changes.</string>
+    <string name="status">Status</string>
+    <string name="target_app">Target app</string>
+    <string name="taobao">Taobao</string>
+    <string name="package_label">Package</string>
+    <string name="version">Version</string>
+    <string name="version_code">Version code</string>
+    <string name="taobao_not_installed">Taobao is not installed</string>
+    <string name="about">About</string>
+    <string name="back">Back</string>
+    <string name="info">About</string>
+    <string name="version_value">Version %1$s</string>
+    <string name="project_description">TBDark is an Xposed module that unlocks Taobao\'s built-in dark mode. It can follow the system theme or keep Taobao in dark mode by using Taobao\'s existing dark-mode implementation instead of recoloring views or replacing application resources.</string>
+    <string name="project_page_github">Project page · GitHub</string>
+    <string name="author">Author</string>
+    <string name="target">Target</string>
+    <string name="hook_engine">Hook engine</string>
+    <string name="dex_resolver">Dex resolver</string>
+    <string name="disclaimer">TBDark is an independent open-source project and is not affiliated with or endorsed by Taobao or Alibaba.</string>
+</resources>
