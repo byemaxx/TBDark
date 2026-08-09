@@ -7,15 +7,14 @@ Unlock Taobao's built-in dark mode with Xposed.
 
 ## 简体中文
 
-TBDark 是一个现代 Xposed 模块，通过启用淘宝自身的深色模式实现原生深色界面，不修改淘宝 APK。
+TBDark 是一个 Xposed 模块，通过启用淘宝自身的深色模式实现原生深色界面。
 
 ### 功能
 
 - 默认：保持淘宝原有行为
 - 跟随系统：跟随 Android 系统主题
 - 始终深色：无论系统主题如何，始终使用深色模式
-- 使用 DexKit 动态适配混淆后的淘宝版本
-- 中英文界面自动跟随系统语言
+
 
 ### 要求
 
@@ -47,8 +46,6 @@ TBDark is a modern Xposed module that enables Taobao's own dark-mode implementat
 - Default: keep Taobao's original behavior
 - Follow system: follow the Android system theme
 - Always dark: keep Taobao dark regardless of the system theme
-- Dynamic compatibility with obfuscated Taobao versions using DexKit
-- English and Simplified Chinese UI that follows the system language
 
 ### Requirements
 
