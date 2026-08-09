@@ -19,8 +19,8 @@ TBDark 是一个 Xposed 模块，通过启用淘宝自身的深色模式实现�
 ### 要求
 
 - Android 11 或更高版本
-- 支持现代 Xposed API 102 的框架
-- 淘宝（`com.taobao.taobao`）
+- 支持 Legacy Xposed API 82 的框架
+- 淘宝 `10.62.20 (849)` 或更高版本（`com.taobao.taobao`）
 
 ### 使用
 
@@ -35,11 +35,9 @@ TBDark 是一个 Xposed 模块，通过启用淘宝自身的深色模式实现�
 .\gradlew.bat test assembleDebug
 ```
 
-APK 输出位置：`app/build/outputs/apk/debug/app-debug.apk`
-
 ## English
 
-TBDark is a modern Xposed module that enables Taobao's own dark-mode implementation without modifying the Taobao APK.
+TBDark is an Xposed module that enables Taobao's own dark-mode implementation without modifying the Taobao APK.
 
 ### Features
 
@@ -50,8 +48,8 @@ TBDark is a modern Xposed module that enables Taobao's own dark-mode implementat
 ### Requirements
 
 - Android 11 or later
-- An Xposed framework supporting modern Xposed API 102
-- Taobao (`com.taobao.taobao`)
+- An Xposed framework supporting Legacy Xposed API 82
+- Taobao `10.62.20 (849)` or later (`com.taobao.taobao`)
 
 ### Usage
 
@@ -65,8 +63,6 @@ TBDark is a modern Xposed module that enables Taobao's own dark-mode implementat
 ```powershell
 .\gradlew.bat test assembleDebug
 ```
-
-APK output: `app/build/outputs/apk/debug/app-debug.apk`
 
 ## Disclaimer
 

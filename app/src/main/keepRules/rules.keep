@@ -1,3 +1,7 @@
-# libxposed loads this entry point by the name stored in
-# META-INF/xposed/java_init.list, which R8 cannot rewrite.
+# Xposed loads this entry point by the name stored in assets/xposed_init.
 -keep class io.github.byemaxx.tbdark.hook.TBDarkModule { *; }
+
+# The legacy activation probe hooks this method by name in the app class loader.
+-keepclassmembers class io.github.byemaxx.tbdark.settings.SettingsRepository {
+    public boolean isModuleActive();
+}

@@ -3,6 +3,7 @@ package io.github.byemaxx.tbdark
 import io.github.byemaxx.tbdark.resolver.CachedDarkModeTargets
 import io.github.byemaxx.tbdark.resolver.CandidateSelection
 import io.github.byemaxx.tbdark.resolver.ResolverCachePolicy
+import io.github.byemaxx.tbdark.resolver.TaobaoCompatibility
 import io.github.byemaxx.tbdark.settings.DarkModeMode
 import io.github.byemaxx.tbdark.settings.HookDecision
 import io.github.byemaxx.tbdark.settings.hookDecision
@@ -13,6 +14,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CoreLogicTest {
+    @Test fun taobaoCompatibilityStartsAtVerifiedBaseline() {
+        assertFalse(TaobaoCompatibility.isSupported(848))
+        assertTrue(TaobaoCompatibility.isSupported(849))
+        assertTrue(TaobaoCompatibility.isSupported(850))
+    }
+
     @Test fun modeSerializationRoundTripsAndDefaultsSafely() {
         DarkModeMode.entries.forEach { assertEquals(it, DarkModeMode.fromPersisted(it.persistedValue)) }
         assertEquals(DarkModeMode.FOLLOW_SYSTEM, DarkModeMode.fromPersisted("corrupted"))

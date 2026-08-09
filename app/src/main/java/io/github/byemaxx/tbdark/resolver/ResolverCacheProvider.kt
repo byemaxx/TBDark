@@ -6,12 +6,17 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import android.os.Process
+import io.github.byemaxx.tbdark.settings.SettingsRepository
 
 class ResolverCacheProvider : ContentProvider() {
     override fun onCreate() = true
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
         if (!isAllowedCaller()) return Bundle().apply { putBoolean(KEY_OK, false) }
+        if (method == METHOD_LOAD_MODE) return Bundle().apply {
+            val settings = context!!.getSharedPreferences(SettingsRepository.SETTINGS_GROUP, 0)
+            putString(KEY_DARK_MODE, settings.getString(SettingsRepository.KEY_DARK_MODE, null))
+        }
         val prefs = context!!.getSharedPreferences(GROUP, 0)
         return when (method) {
             METHOD_LOAD -> Bundle().apply {
@@ -62,11 +67,13 @@ class ResolverCacheProvider : ContentProvider() {
         const val METHOD_LOAD = "load"
         const val METHOD_SAVE = "save"
         const val METHOD_CLEAR = "clear"
+        const val METHOD_LOAD_MODE = "load_mode"
         const val KEY_OK = "ok"
         const val KEY_HOST_VERSION = "host_version_code"
         const val KEY_SCHEMA = "resolver_schema_version"
         const val KEY_ENABLE = "enable_method_descriptor"
         const val KEY_SYSTEM = "system_dark_method_descriptor"
+        const val KEY_DARK_MODE = "dark_mode"
         private const val GROUP = "resolver"
     }
 }

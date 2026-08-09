@@ -6,13 +6,14 @@ import io.github.byemaxx.tbdark.resolver.DarkModeTargets
 import io.github.byemaxx.tbdark.resolver.MethodDescriptor
 import io.github.byemaxx.tbdark.resolver.ResolverCacheClient
 import io.github.byemaxx.tbdark.resolver.ResolverCachePolicy
+import io.github.byemaxx.tbdark.resolver.TaobaoCompatibility
 import io.github.byemaxx.tbdark.resolver.TaobaoDarkModeResolver
 import io.github.byemaxx.tbdark.settings.DarkModeMode
 import io.github.byemaxx.tbdark.settings.hookDecision
-import io.github.libxposed.api.XposedModule
+import de.robv.android.xposed.XC_MethodReplacement
+import de.robv.android.xposed.XposedBridge
 
 class HookController(
-    private val module: XposedModule,
     private val log: (String) -> Unit
 ) {
     fun install(
@@ -23,6 +24,14 @@ class HookController(
         classLoader: ClassLoader
     ) {
         runCatching {
+            if (!TaobaoCompatibility.isSupported(hostVersionCode)) {
+                log(
+                    "unsupported Taobao versionCode=$hostVersionCode; minimum=" +
+                        "${TaobaoCompatibility.MIN_SUPPORTED_VERSION_NAME} " +
+                        "(${TaobaoCompatibility.MIN_SUPPORTED_VERSION_CODE})"
+                )
+                return@runCatching
+            }
             val decision = mode.hookDecision()
             if (!decision.hookEnable) return@runCatching
             val cache = ResolverCacheClient(context)
@@ -43,11 +52,11 @@ class HookController(
                 }
             } ?: return@runCatching
 
-            module.hook(targets.enableMethod).intercept { true }
+            XposedBridge.hookMethod(targets.enableMethod, XC_MethodReplacement.returnConstant(true))
             log("enable dark method hooked")
             if (decision.hookSystemDark) {
                 targets.systemDarkMethod?.let {
-                    module.hook(it).intercept { true }
+                    XposedBridge.hookMethod(it, XC_MethodReplacement.returnConstant(true))
                     log("system dark method hooked")
                 } ?: log("system dark method unresolved; Always Dark unavailable")
             }

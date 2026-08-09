@@ -1,12 +1,6 @@
 name: Build
 
 on:
-  push:
-    branches:
-      - master
-    tags:
-      - "v*"
-  pull_request:
   workflow_dispatch:
     inputs:
       release:
@@ -50,7 +44,7 @@ jobs:
           if-no-files-found: error
 
       - name: Prepare release signing key
-        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release)
+        if: inputs.release
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
@@ -61,7 +55,7 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/TBDark-release.jks"
 
       - name: Build signed release APK
-        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release)
+        if: inputs.release
         env:
           ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/TBDark-release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -70,7 +64,7 @@ jobs:
         run: ./gradlew --no-daemon assembleRelease
 
       - name: Upload release APK
-        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release)
+        if: inputs.release
         uses: actions/upload-artifact@v7
         with:
           path: app/build/outputs/apk/release/TBDark_v*-release.apk
@@ -78,7 +72,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: inputs.release && startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" app/build/outputs/apk/release/TBDark_v*-release.apk --generate-notes --title "TBDark $GITHUB_REF_NAME"

@@ -35,7 +35,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -97,14 +96,7 @@ private fun MainScreen(modifier: Modifier = Modifier) {
     val repository = remember { SettingsRepository.get(context) }
     var mode by remember { mutableStateOf(repository.getMode()) }
     var changed by remember { mutableStateOf(false) }
-    var moduleStatus by remember { mutableStateOf(repository.moduleStatus) }
-    DisposableEffect(repository) {
-        val listener: (ModuleStatus) -> Unit = { status ->
-            context.mainExecutor.execute { moduleStatus = status }
-        }
-        repository.addStatusListener(listener)
-        onDispose { repository.removeStatusListener(listener) }
-    }
+    val moduleStatus = remember { repository.moduleStatus }
     val packageInfo = remember {
         runCatching { context.packageManager.getPackageInfo(ResolverCacheProvider.TARGET_PACKAGE, 0) }.getOrNull()
     }
@@ -176,7 +168,6 @@ private fun ModuleStatusCard(status: ModuleStatus) {
     val active = status == ModuleStatus.ACTIVE
     val indicator = when (status) {
         ModuleStatus.ACTIVE -> MaterialTheme.colorScheme.primary
-        ModuleStatus.CHECKING -> MaterialTheme.colorScheme.tertiary
         ModuleStatus.INACTIVE -> MaterialTheme.colorScheme.error
     }
     Card(Modifier.fillMaxWidth()) {
@@ -191,7 +182,6 @@ private fun ModuleStatusCard(status: ModuleStatus) {
                     stringResource(
                         when (status) {
                             ModuleStatus.ACTIVE -> R.string.module_active
-                            ModuleStatus.CHECKING -> R.string.module_checking
                             ModuleStatus.INACTIVE -> R.string.module_inactive
                         }
                     ),
