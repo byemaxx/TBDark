@@ -1,23 +1,26 @@
 package io.github.byemaxx.tbdark
 
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -30,16 +33,20 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.byemaxx.tbdark.resolver.ResolverCacheProvider
 import io.github.byemaxx.tbdark.settings.DarkModeMode
+import io.github.byemaxx.tbdark.settings.ModuleStatus
 import io.github.byemaxx.tbdark.settings.SettingsRepository
 import io.github.byemaxx.tbdark.ui.theme.TBDarkTheme
 
@@ -80,6 +87,14 @@ private fun MainScreen(modifier: Modifier = Modifier) {
     val repository = remember { SettingsRepository.get(context) }
     var mode by remember { mutableStateOf(repository.getMode()) }
     var changed by remember { mutableStateOf(false) }
+    var moduleStatus by remember { mutableStateOf(repository.moduleStatus) }
+    DisposableEffect(repository) {
+        val listener: (ModuleStatus) -> Unit = { status ->
+            context.mainExecutor.execute { moduleStatus = status }
+        }
+        repository.addStatusListener(listener)
+        onDispose { repository.removeStatusListener(listener) }
+    }
     val packageInfo = remember {
         runCatching { context.packageManager.getPackageInfo(ResolverCacheProvider.TARGET_PACKAGE, 0) }.getOrNull()
     }
@@ -87,16 +102,19 @@ private fun MainScreen(modifier: Modifier = Modifier) {
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        ModuleStatusCard(moduleStatus)
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(stringResource(R.string.taobao_dark_mode), style = MaterialTheme.typography.titleLarge)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     DarkModeMode.entries.forEachIndexed { index, item ->
                         SegmentedButton(
+                            modifier = Modifier.weight(1f).height(52.dp),
                             selected = mode == item,
                             onClick = { mode = item; repository.setMode(item); changed = true },
                             shape = SegmentedButtonDefaults.itemShape(index, DarkModeMode.entries.size),
-                            label = { Text(modeTitle(item)) }
+                            icon = {},
+                            label = { Text(modeTitle(item), maxLines = 1, fontSize = 12.sp) }
                         )
                     }
                 }
@@ -110,7 +128,6 @@ private fun MainScreen(modifier: Modifier = Modifier) {
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.status), style = MaterialTheme.typography.titleLarge)
                 InfoRow(stringResource(R.string.target_app), stringResource(R.string.taobao))
                 InfoRow(stringResource(R.string.package_label), ResolverCacheProvider.TARGET_PACKAGE)
                 if (packageInfo == null) Text(stringResource(R.string.taobao_not_installed), color = MaterialTheme.colorScheme.error)
@@ -134,18 +151,47 @@ private fun AboutScreen(modifier: Modifier = Modifier) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.version_value, BuildConfig.VERSION_NAME))
-                Text(stringResource(R.string.project_description))
-                Button(onClick = {
+                Text(stringResource(R.string.project_description_short))
+                TextButton(onClick = {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PROJECT_URL)))
-                }) { Text(stringResource(R.string.project_page_github)) }
-                InfoRow(stringResource(R.string.author), "byemaxx")
-                InfoRow(stringResource(R.string.target), "Taobao (com.taobao.taobao)")
-                InfoRow(stringResource(R.string.hook_engine), "Xposed / libxposed")
-                InfoRow(stringResource(R.string.dex_resolver), "DexKit")
+                }) { Text(stringResource(R.string.github)) }
             }
         }
-        Card(Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.disclaimer), Modifier.padding(20.dp), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.disclaimer), Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun ModuleStatusCard(status: ModuleStatus) {
+    val active = status == ModuleStatus.ACTIVE
+    val indicator = when (status) {
+        ModuleStatus.ACTIVE -> MaterialTheme.colorScheme.primary
+        ModuleStatus.CHECKING -> MaterialTheme.colorScheme.tertiary
+        ModuleStatus.INACTIVE -> MaterialTheme.colorScheme.error
+    }
+    Card(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.size(12.dp).background(indicator, CircleShape))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(
+                        when (status) {
+                            ModuleStatus.ACTIVE -> R.string.module_active
+                            ModuleStatus.CHECKING -> R.string.module_checking
+                            ModuleStatus.INACTIVE -> R.string.module_inactive
+                        }
+                    ),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    stringResource(if (active) R.string.module_active_description else R.string.module_inactive_description),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
         }
     }
 }

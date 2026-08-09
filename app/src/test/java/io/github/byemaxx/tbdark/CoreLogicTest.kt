@@ -45,6 +45,10 @@ class CoreLogicTest {
         assertTrue(ResolverCachePolicy.isCurrent(cache(), 42))
     }
 
+    @Test fun alwaysDarkRejectsAnEnableOnlyCache() {
+        assertFalse(ResolverCachePolicy.isCurrent(cache().copy(systemDarkMethodDescriptor = null), 42, true))
+    }
+
     private fun cache(
         schema: Int = ResolverCachePolicy.RESOLVER_SCHEMA_VERSION,
         enable: String = "Lx/y;->a()Z"

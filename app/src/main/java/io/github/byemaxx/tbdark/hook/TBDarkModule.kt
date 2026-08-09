@@ -5,6 +5,7 @@ import android.app.Instrumentation
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import io.github.byemaxx.tbdark.BuildConfig
 import io.github.byemaxx.tbdark.resolver.ResolverCacheProvider
 import io.github.byemaxx.tbdark.settings.DarkModeMode
 import io.github.byemaxx.tbdark.settings.SettingsRepository
@@ -18,17 +19,16 @@ class TBDarkModule : XposedModule() {
     override fun onPackageReady(param: XposedModuleInterface.PackageReadyParam) {
         if (param.packageName != ResolverCacheProvider.TARGET_PACKAGE) return
         val appInfo = param.applicationInfo
-        if (appInfo.processName != param.packageName) {
-            info("skipping process ${appInfo.processName}")
-            return
-        }
         val mode = readMode()
         if (mode == DarkModeMode.DEFAULT) {
             info("Default mode; no hooks installed")
             return
         }
         val start: (Context) -> Unit = { context ->
-            if (installed.compareAndSet(false, true)) {
+            val processName = Application.getProcessName()
+            if (processName != param.packageName) {
+                info("skipping process $processName")
+            } else if (installed.compareAndSet(false, true)) {
                 val hostVersionCode = runCatching {
                     context.packageManager.getPackageInfo(param.packageName, 0).longVersionCode
                 }.getOrDefault(-1L)
@@ -61,6 +61,7 @@ class TBDarkModule : XposedModule() {
 
     private fun info(message: String) {
         log(Log.INFO, TAG, "$TAG: $message")
+        if (BuildConfig.DEBUG) Log.i(TAG, message)
     }
 
     companion object { private const val TAG = "TBDark" }

@@ -15,12 +15,17 @@ data class CachedDarkModeTargets(
 )
 
 object ResolverCachePolicy {
-    const val RESOLVER_SCHEMA_VERSION = 1
+    const val RESOLVER_SCHEMA_VERSION = 2
 
-    fun isCurrent(cache: CachedDarkModeTargets, hostVersionCode: Long): Boolean =
+    fun isCurrent(
+        cache: CachedDarkModeTargets,
+        hostVersionCode: Long,
+        requireSystemDark: Boolean = false
+    ): Boolean =
         cache.hostVersionCode == hostVersionCode &&
             cache.resolverSchemaVersion == RESOLVER_SCHEMA_VERSION &&
             MethodDescriptor.isSyntacticallyValid(cache.enableMethodDescriptor) &&
+            (!requireSystemDark || cache.systemDarkMethodDescriptor != null) &&
             (cache.systemDarkMethodDescriptor == null ||
                 MethodDescriptor.isSyntacticallyValid(cache.systemDarkMethodDescriptor))
 }

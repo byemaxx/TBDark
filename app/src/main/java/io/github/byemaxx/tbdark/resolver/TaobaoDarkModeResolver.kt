@@ -56,29 +56,48 @@ class TaobaoDarkModeResolver(
             matcher { addUsingField("Landroid/content/res/Configuration;->uiMode:I") }
         }.mapTo(hashSetOf()) { it.descriptor }
 
-        val nightConstantUsers = bridge.findMethod {
-            searchInMethod(candidates)
-            matcher { usingNumbers(48, 32) }
+        val nightConstantUsers = listOf(48, 32).flatMap { constant ->
+            bridge.findMethod {
+                searchInMethod(candidates)
+                matcher { usingNumbers(constant) }
+            }
+        }.mapTo(hashSetOf()) { it.descriptor }
+
+        val enableCallers = bridge.findMethod {
+            searchInClass(listOf(classData))
+            matcher {
+                returnType = "boolean"
+                paramCount = 0
+                addInvoke(enable.descriptor)
+            }
         }.mapTo(hashSetOf()) { it.descriptor }
 
         val scored = candidates.map { candidate ->
             var score = 0
             if (candidate.descriptor in uiModeReaders) score += 4
             if (candidate.descriptor in nightConstantUsers) score += 3
-            val effectiveExists = bridge.findMethod {
+            val candidateCallers = bridge.findMethod {
                 searchInClass(listOf(classData))
                 matcher {
                     returnType = "boolean"
                     paramCount = 0
-                    addInvoke(enable.descriptor)
                     addInvoke(candidate.descriptor)
                 }
-            }.isNotEmpty()
-            if (effectiveExists) score += 4
+            }.mapTo(hashSetOf()) { it.descriptor }
+            val sharesEffectiveCaller = enableCallers.any(candidateCallers::contains)
+            if (sharesEffectiveCaller) score += 4
             score += 2
+            log(
+                "system candidate ${candidate.descriptor}: score=$score " +
+                    "uiMode=${candidate.descriptor in uiModeReaders} " +
+                    "nightConstant=${candidate.descriptor in nightConstantUsers} " +
+                    "pairedCaller=$sharesEffectiveCaller"
+            )
             candidate to score
         }
-        return CandidateSelection.uniqueHighConfidence(scored, minimumScore = 6)
+        // A unique candidate with the night-mode constants plus same-class evidence is
+        // sufficient when Configuration access has been moved into a helper method.
+        return CandidateSelection.uniqueHighConfidence(scored, minimumScore = 5)
     }
 
     companion object {
