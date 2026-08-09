@@ -9,3 +9,4 @@ captures/
 *.apk
 *.apks
 *.aab
+/key/
