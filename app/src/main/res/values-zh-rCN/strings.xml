@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">TBDark</string>
+    <string name="module_description">通过 Xposed 解锁淘宝内置深色模式。</string>
+    <string name="taobao_dark_mode">淘宝深色模式</string>
+    <string name="mode_default">默认</string>
+    <string name="mode_follow_system">跟随系统</string>
+    <string name="mode_always_dark">始终深色</string>
+    <string name="mode_default_description">保持淘宝原有行为。</string>
+    <string name="mode_follow_system_description">解锁淘宝内置深色模式，并跟随 Android 系统主题。</string>
+    <string name="mode_always_dark_description">无论系统主题如何，始终保持淘宝深色模式。</string>
+    <string name="restart_taobao">修改后请重启淘宝。</string>
+    <string name="module_active">模块已激活</string>
+    <string name="module_checking">正在检查模块状态…</string>
+    <string name="module_inactive">模块未激活</string>
+    <string name="module_active_description">TBDark 已对淘宝启用。</string>
+    <string name="module_inactive_description">请在 Xposed 管理器中为淘宝启用 TBDark。</string>
+    <string name="target_app">目标应用</string>
+    <string name="taobao">淘宝</string>
+    <string name="package_label">包名</string>
+    <string name="version">版本</string>
+    <string name="version_code">版本代码</string>
+    <string name="taobao_not_installed">未安装淘宝</string>
+    <string name="about">关于</string>
+    <string name="back">返回</string>
+    <string name="info">关于</string>
+    <string name="version_value">版本 %1$s</string>
+    <string name="project_description_short">通过 Xposed 解锁淘宝内置深色模式。</string>
+    <string name="github">GitHub 项目</string>
+    <string name="disclaimer">TBDark 是独立开源项目，与淘宝或阿里巴巴没有从属、认可或授权关系。</string>
+</resources>

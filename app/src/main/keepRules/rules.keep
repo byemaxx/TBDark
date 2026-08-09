@@ -1,0 +1,3 @@
+# libxposed loads this entry point by the name stored in
+# META-INF/xposed/java_init.list, which R8 cannot rewrite.
+-keep class io.github.byemaxx.tbdark.hook.TBDarkModule { *; }
